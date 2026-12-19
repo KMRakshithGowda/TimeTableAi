@@ -68,7 +68,7 @@ export async function runAgenticOrchestrator(
 
   if ((req.action === 'preview_constraint' || req.action === 'add_constraint') && req.prompt?.trim()) {
     const tCon = Date.now();
-    const parsed = await parsePlainLanguageConstraint(req.prompt, req.faculty, apiKey);
+    const parsed = await parsePlainLanguageConstraint(req.prompt, req.faculty, req.courses, apiKey);
     if (req.action === 'preview_constraint') {
       parsedRulePreview = parsed;
     } else {

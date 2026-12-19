@@ -1,4 +1,4 @@
-import { DAYS, DayOfWeek, Faculty, ParsedConstraint } from '../types';
+import { Course, DAYS, DayOfWeek, Faculty, ParsedConstraint } from '../types';
 
 const DAY_ALIASES: Record<string, DayOfWeek> = {
   monday: 'Mon',
@@ -38,6 +38,15 @@ function detectFaculty(text: string, facultyList: Faculty[]): Faculty | undefine
   });
 }
 
+function detectCourse(text: string, courses: Course[]): Course | undefined {
+  const lower = text.toLowerCase();
+  return courses.find((c) => {
+    if (lower.includes(c.code.toLowerCase())) return true;
+    const cleanName = c.name.replace(/\(.*?\)/g, '').trim().toLowerCase();
+    return cleanName.length > 2 && lower.includes(cleanName);
+  });
+}
+
 /**
  * Agent 2: Constraint Intake Agent (Plain Language NLP)
  * Deterministic parser + optional free Gemini API enhancement when key is provided.
@@ -45,6 +54,7 @@ function detectFaculty(text: string, facultyList: Faculty[]): Faculty | undefine
 export async function parsePlainLanguageConstraint(
   rawText: string,
   facultyList: Faculty[],
+  courses: Course[] = [],
   geminiApiKey?: string
 ): Promise<ParsedConstraint> {
   const trimmed = rawText.trim();
@@ -62,7 +72,21 @@ export async function parsePlainLanguageConstraint(
   }
 
   const matchedFaculty = detectFaculty(trimmed, facultyList);
+  const matchedCourse = detectCourse(trimmed, courses);
   const matchedDay = detectDay(trimmed);
+
+  // 0. Subject/Course unavailable on a specific day (e.g. "Don't schedule Data Visualization on Wednesday")
+  if (matchedCourse && matchedDay && /(don't|dont|do not|no|avoid|skip|not|never)/i.test(lower)) {
+    return {
+      id,
+      rawText: trimmed,
+      type: 'course_unavailable_day',
+      target: matchedCourse.id,
+      value: matchedDay,
+      hard: true,
+      active: true,
+    };
+  }
 
   // 1. Faculty morning/afternoon preference
   if (matchedFaculty && /\bmorning\b/i.test(lower)) {

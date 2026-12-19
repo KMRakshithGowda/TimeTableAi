@@ -46,6 +46,7 @@ export type ConstraintType =
   | 'faculty_unavailable_day'
   | 'faculty_morning_only'
   | 'faculty_afternoon_only'
+  | 'course_unavailable_day'
   | 'no_day_classes'
   | 'no_afternoon_labs'
   | 'no_after_hour'

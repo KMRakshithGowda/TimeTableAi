@@ -40,6 +40,13 @@ export function isSlotAllowedByConstraints(
       return false;
     }
     if (
+      c.type === 'course_unavailable_day' &&
+      c.target === course.id &&
+      c.value === day
+    ) {
+      return false;
+    }
+    if (
       c.type === 'faculty_unavailable_day' &&
       c.target === course.facultyId &&
       c.value === day

@@ -45,6 +45,7 @@ import {
   SAMPLE_ROOMS,
 } from '@/lib/sample-data';
 import { exportExamsICS, exportTimetableCSV } from '@/lib/export';
+import SetupPanel from '@/components/SetupPanel';
 
 const COLOR_STYLES: Record<string, string> = {
   indigo: 'bg-indigo-50/90 border-indigo-200 text-indigo-950',
@@ -56,7 +57,7 @@ const COLOR_STYLES: Record<string, string> = {
 };
 
 export default function TimetableApp() {
-  const [tab, setTab] = useState<'timetable' | 'exams' | 'constraints'>('timetable');
+  const [tab, setTab] = useState<'timetable' | 'exams' | 'rules' | 'setup'>('timetable');
   const [commandMode, setCommandMode] = useState<'add_constraint' | 'repair'>('add_constraint');
   const [prompt, setPrompt] = useState('');
   const [selectedBatchId, setSelectedBatchId] = useState<string>(SAMPLE_BATCHES[0].id);
@@ -64,10 +65,10 @@ export default function TimetableApp() {
   const [institution, setInstitution] = useState<string>('Dept. of Computer Applications');
 
   // Data state
-  const [courses] = useState<Course[]>(SAMPLE_COURSES);
-  const [faculty] = useState<Faculty[]>(SAMPLE_FACULTY);
-  const [rooms] = useState<Room[]>(SAMPLE_ROOMS);
-  const [batches] = useState<Batch[]>(SAMPLE_BATCHES);
+  const [courses, setCourses] = useState<Course[]>(SAMPLE_COURSES);
+  const [faculty, setFaculty] = useState<Faculty[]>(SAMPLE_FACULTY);
+  const [rooms, setRooms] = useState<Room[]>(SAMPLE_ROOMS);
+  const [batches, setBatches] = useState<Batch[]>(SAMPLE_BATCHES);
   const [constraints, setConstraints] = useState<ParsedConstraint[]>(DEFAULT_CONSTRAINTS);
   const [timetable, setTimetable] = useState<ScheduleSlot[]>(INITIAL_TIMETABLE);
   const [exams, setExams] = useState<ExamSlot[]>([]);
@@ -264,6 +265,18 @@ export default function TimetableApp() {
     runOrchestrator('solve', undefined, next);
   }
 
+  function resetToDefault() {
+    setCourses(SAMPLE_COURSES);
+    setFaculty(SAMPLE_FACULTY);
+    setRooms(SAMPLE_ROOMS);
+    setBatches(SAMPLE_BATCHES);
+    setConstraints(DEFAULT_CONSTRAINTS);
+    setTimetable(INITIAL_TIMETABLE);
+    setSelectedBatchId(SAMPLE_BATCHES[0].id);
+    setStatusToast('Reset to default BCA timetable.');
+    setTimeout(() => setStatusToast(null), 3000);
+  }
+
   function toggleLockSlot(slotId: string) {
     setTimetable((prev) =>
       prev.map((s) => (s.id === slotId ? { ...s, locked: !s.locked } : s))
@@ -311,7 +324,8 @@ export default function TimetableApp() {
               [
                 { id: 'timetable', label: 'Timetable' },
                 { id: 'exams', label: 'Exams' },
-                { id: 'constraints', label: `Rules (${constraints.filter((c) => c.active).length})` },
+                { id: 'rules', label: `Rules (${constraints.filter((c) => c.active).length})` },
+                { id: 'setup', label: 'Setup' },
               ] as const
             ).map((item) => (
               <button
@@ -411,7 +425,7 @@ export default function TimetableApp() {
               onChange={(e) => setPrompt(e.target.value)}
               placeholder={
                 commandMode === 'add_constraint'
-                  ? 'Type a rule in plain English (e.g. "Anirudh Sir only available mornings" or "No classes after 3 PM")'
+                  ? 'Type a rule (e.g. "Don\'t schedule Gen AI on Wednesday" or "Anirudh Sir only available mornings")'
                   : 'Describe a disruption (e.g. "Manjunatha Sir is on leave Tuesday" or "Room LH-201 under maintenance")'
               }
               className="flex-1 px-3 py-2 text-sm bg-transparent focus:outline-none text-slate-900 placeholder:text-slate-400"
@@ -792,7 +806,7 @@ export default function TimetableApp() {
         )}
 
         {/* TAB 3: CONSTRAINTS */}
-        {tab === 'constraints' && (
+        {tab === 'rules' && (
           <div className="bg-white rounded-xl border border-slate-200 shadow-xs divide-y divide-slate-100">
             <div className="px-5 py-3.5 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">Active Scheduling Rules</h2>
@@ -834,6 +848,21 @@ export default function TimetableApp() {
               </div>
             ))}
           </div>
+        )}
+
+        {/* TAB 4: SETUP (SUBJECTS, TEACHERS, ROOMS, BATCHES) */}
+        {tab === 'setup' && (
+          <SetupPanel
+            courses={courses}
+            faculty={faculty}
+            rooms={rooms}
+            batches={batches}
+            onUpdateCourses={setCourses}
+            onUpdateFaculty={setFaculty}
+            onUpdateRooms={setRooms}
+            onUpdateBatches={setBatches}
+            onResetDefault={resetToDefault}
+          />
         )}
       </main>
 

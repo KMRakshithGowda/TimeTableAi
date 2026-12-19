@@ -64,7 +64,7 @@ export async function parsePlainLanguageConstraint(
   // Optional free-tier Gemini API enhancement if user provides a key
   if (geminiApiKey && geminiApiKey.trim().length > 10) {
     try {
-      const llmParsed = await tryGeminiParse(trimmed, facultyList, geminiApiKey.trim(), id);
+      const llmParsed = await tryGeminiParse(trimmed, facultyList, courses, geminiApiKey.trim(), id);
       if (llmParsed) return llmParsed;
     } catch {
       // Fall back seamlessly to deterministic NLP parser
@@ -202,16 +202,19 @@ export async function parsePlainLanguageConstraint(
 async function tryGeminiParse(
   rawText: string,
   facultyList: Faculty[],
+  courses: Course[],
   apiKey: string,
   id: string
 ): Promise<ParsedConstraint | null> {
   const facultySummary = facultyList.map((f) => `${f.id}:${f.name}`).join(', ');
+  const courseSummary = courses.map((c) => `${c.id}:${c.code} ${c.name}`).join(', ');
   const prompt = `Convert this scheduling constraint into JSON.
 Constraint: "${rawText}"
 Faculty list: ${facultySummary}
-Allowed types: faculty_unavailable_day, faculty_morning_only, faculty_afternoon_only, no_day_classes, no_afternoon_labs, no_after_hour, exam_min_gap_days, exam_morning_only, custom_soft.
+Course list: ${courseSummary}
+Allowed types: faculty_unavailable_day, faculty_morning_only, faculty_afternoon_only, course_unavailable_day, no_day_classes, no_afternoon_labs, no_after_hour, exam_min_gap_days, exam_morning_only, custom_soft.
 Days: Mon, Tue, Wed, Thu, Fri, Sat.
-Return ONLY valid JSON: {"type": "...", "target": "optional id or day", "value": "optional day or number", "hard": true}`;
+Return ONLY valid JSON: {"type": "...", "target": "optional faculty/course id or day", "value": "optional day or number", "hard": true}`;
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,

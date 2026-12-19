@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TimetableAI
 
-## Getting Started
+**TimetableAI** is an academic timetable and exam scheduling platform built for schools, colleges, and university departments. Instead of manually resolving room and faculty conflicts in spreadsheets, it accepts scheduling rules in plain English, solves weekly and exam timetables with zero overlaps, syncs real public holidays, and repairs disruptions with human approval.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Core Capabilities
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Plain-Language Rule Intake** — Enter constraints such as *"Anirudh Sir only available mornings"* or *"No labs on Friday afternoon"*. The system parses the rule and displays its structured meaning for confirmation before solving.
+- **Clash-Free Timetable Solver** — Schedules weekly theory and lab sessions across `Mon – Sat` while enforcing faculty availability, room capacity, lab-room matching, and pinned/locked slots.
+- **Exam Scheduler** — Generates **Semester**, **Midterm**, **University FA**, and **Surprise Test** schedules with configurable start dates, minimum gap days, invigilator assignments, and automatic avoidance of national holidays.
+- **Live Disruption Repair** — Handles last-minute changes (e.g., *"Manjunatha Sir is on leave Tuesday"*) by computing a minimal-perturbation `from → to` proposal for review before applying.
+- **Independent Verification** — Audits every generated schedule and reports live **Clash Count**, **Quality Score**, **Room Utilization %**, and **Infeasibility Diagnostics** with one-click rule relaxation.
+- **Exports & Alerts** — Download schedules as `.CSV`, export exams as `.ICS` calendar files with built-in 24-hour `VALARM` reminders, print cleanly, or copy ready-to-share exam alerts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Multi-Agent Architecture
 
-## Learn More
+TimetableAI coordinates seven specialized roles through a central supervisor pipeline (`src/lib/agents/orchestrator.ts`):
 
-To learn more about Next.js, take a look at the following resources:
+| Agent | Responsibility | Source |
+| :--- | :--- | :--- |
+| **Supervisor** | Orchestrates workflow routing and state transitions | `src/lib/agents/orchestrator.ts` |
+| **Intake** | Loads courses, faculty, rooms, batches, and locked slots | `src/lib/sample-data.ts` |
+| **Constraint Extraction** | Parses plain-English rules into hard/soft constraints | `src/lib/agents/constraint-intake.ts` |
+| **Data Validation** | Validates room/lab suitability and fetches live public holidays | `src/lib/agents/public-data.ts` |
+| **Timetable Planner** | Places weekly classes via deterministic constraint satisfaction | `src/lib/agents/solver.ts` |
+| **Exam Planner** | Schedules exams avoiding weekends and public holidays | `src/lib/agents/solver.ts` |
+| **Independent Verifier** | Audits zero clashes, calculates metrics, and flags conflicts | `src/lib/agents/verifier.ts` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+*When a disruption is reported, the **Repair Agent** (`src/lib/agents/repair.ts`) proposes minimal slot moves or swaps while preserving unaffected classes.*
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
+
+## Public Data Integrations (Zero-Cost)
+
+- **[Nager.Date Public Holidays API](https://date.nager.at/)** — Fetches national holidays by country (`IN`, `US`, `GB`, `DE`, `AU`) so exam dates automatically skip official holidays.
+- **[Hipolabs Universities API](http://universities.hipolabs.com/)** — Powers live institution search in Settings.
+- **Optional Gemini API** — Core NLP parsing and constraint solving run with zero API keys required. If you want LLM-assisted rule parsing, add `GEMINI_API_KEY` as an environment variable.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router, TypeScript)
+- **Styling:** Tailwind CSS, Lucide Icons
+- **Backend:** Next.js Route Handlers (`/api/orchestrate`, `/api/holidays`, `/api/universities`)
+
+---
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+This repository is structured for zero-configuration deployment on **Vercel** (Hobby / Free Tier):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Open [vercel.com/new](https://vercel.com/new) and import **`KMRakshithGowda/TimeTableAi`**.
+2. Keep the default **Next.js** framework preset, build command (`next build`), and root directory (`./`).
+3. *(Optional)* Under **Environment Variables**, add `GEMINI_API_KEY` if you wish to enable Gemini-assisted constraint parsing. Leave it unset to use the built-in zero-cost parser.
+4. Click **Deploy**. Your live production URL will be generated automatically on every push to `main`.

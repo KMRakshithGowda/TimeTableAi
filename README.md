@@ -1,12 +1,13 @@
 # TimetableAI
 
-**TimetableAI** is an academic timetable and exam scheduling platform built for schools, colleges, and university departments. Instead of manually resolving room and faculty conflicts in spreadsheets, it accepts scheduling rules in plain English, solves weekly and exam timetables with zero overlaps, syncs real public holidays, and repairs disruptions with human approval.
+**TimetableAI** is an academic timetable and exam scheduling platform built for schools, colleges, and university departments. Instead of manually resolving room and faculty conflicts in spreadsheets, coordinators can manage subjects, teachers, classrooms, and batches, enter rules in plain English, generate clash-free weekly and exam schedules, and repair disruptions with human approval.
 
 ---
 
 ## Core Capabilities
 
-- **Plain-Language Rule Intake** — Enter constraints such as *"Anirudh Sir only available mornings"* or *"No labs on Friday afternoon"*. The system parses the rule and displays its structured meaning for confirmation before solving.
+- **College Setup Management** — Add, edit, and remove **Subjects** (with weekly hours and lab flags), **Teachers**, **Classrooms** (with capacities), and **Student Batches** directly from the **Setup** tab, with one-click reset to the default BCA department dataset.
+- **Plain-Language Rule Intake** — Enter constraints such as *"Don't schedule Gen AI on Wednesday"*, *"Anirudh Sir only available mornings"*, or *"No labs on Friday afternoon"*. The system parses the rule and displays its structured meaning for confirmation before solving.
 - **Clash-Free Timetable Solver** — Schedules weekly theory and lab sessions across `Mon – Sat` while enforcing faculty availability, room capacity, lab-room matching, and pinned/locked slots.
 - **Exam Scheduler** — Generates **Semester**, **Midterm**, **University FA**, and **Surprise Test** schedules with configurable start dates, minimum gap days, invigilator assignments, and automatic avoidance of national holidays.
 - **Live Disruption Repair** — Handles last-minute changes (e.g., *"Manjunatha Sir is on leave Tuesday"*) by computing a minimal-perturbation `from → to` proposal for review before applying.
@@ -22,7 +23,7 @@ TimetableAI coordinates seven specialized roles through a central supervisor pip
 | Agent | Responsibility | Source |
 | :--- | :--- | :--- |
 | **Supervisor** | Orchestrates workflow routing and state transitions | `src/lib/agents/orchestrator.ts` |
-| **Intake** | Loads courses, faculty, rooms, batches, and locked slots | `src/lib/sample-data.ts` |
+| **Intake** | Collects courses, faculty, rooms, batches, and locked slots | `src/lib/sample-data.ts` |
 | **Constraint Extraction** | Parses plain-English rules into hard/soft constraints | `src/lib/agents/constraint-intake.ts` |
 | **Data Validation** | Validates room/lab suitability and fetches live public holidays | `src/lib/agents/public-data.ts` |
 | **Timetable Planner** | Places weekly classes via deterministic constraint satisfaction | `src/lib/agents/solver.ts` |
@@ -35,7 +36,7 @@ TimetableAI coordinates seven specialized roles through a central supervisor pip
 
 ## Public Data Integrations (Zero-Cost)
 
-- **[Nager.Date Public Holidays API](https://date.nager.at/)** — Fetches national holidays by country (`IN`, `US`, `GB`, `DE`, `AU`) so exam dates automatically skip official holidays.
+- **[Nager.Date Public Holidays API](https://date.nager.at/)** — Fetches national holidays so exam dates automatically skip official holidays.
 - **[Hipolabs Universities API](http://universities.hipolabs.com/)** — Powers live institution search in Settings.
 - **Optional Gemini API** — Core NLP parsing and constraint solving run with zero API keys required. If you want LLM-assisted rule parsing, add `GEMINI_API_KEY` as an environment variable.
 

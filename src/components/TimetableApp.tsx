@@ -60,7 +60,7 @@ export default function TimetableApp() {
   const [commandMode, setCommandMode] = useState<'add_constraint' | 'repair'>('add_constraint');
   const [prompt, setPrompt] = useState('');
   const [selectedBatchId, setSelectedBatchId] = useState<string>(SAMPLE_BATCHES[0].id);
-  const [countryCode, setCountryCode] = useState<string>('IN');
+  const countryCode = 'IN';
   const [institution, setInstitution] = useState<string>('Dept. of Computer Applications');
 
   // Data state
@@ -330,19 +330,6 @@ export default function TimetableApp() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
-            <select
-              value={countryCode}
-              onChange={(e) => setCountryCode(e.target.value)}
-              title="Holiday Calendar Country"
-              className="h-9 px-2.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            >
-              <option value="IN">IN Holidays</option>
-              <option value="US">US Holidays</option>
-              <option value="GB">UK Holidays</option>
-              <option value="DE">DE Holidays</option>
-              <option value="AU">AU Holidays</option>
-            </select>
-
             <button
               onClick={() => runOrchestrator('solve')}
               disabled={loading}

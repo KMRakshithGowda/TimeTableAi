@@ -275,19 +275,28 @@ export function solveExamSchedule(params: {
       if (violatesGap) continue;
 
       for (const time of examTimes) {
-        const room = availableRooms.find(
+        const roomOffset = exams.length % availableRooms.length;
+        const rotatedRooms = [
+          ...availableRooms.slice(roomOffset),
+          ...availableRooms.slice(0, roomOffset),
+        ];
+        const room = rotatedRooms.find(
           (r) => !exams.some((e) => e.roomId === r.id && e.date === d.date && e.time === time)
         );
         if (!room) continue;
 
+        const eligibleFaculty = faculty.filter((f) => f.id !== course.facultyId && !f.name.toLowerCase().includes('all faculty'));
+        const pool = eligibleFaculty.length > 0 ? eligibleFaculty : faculty;
+        const facOffset = exams.length % pool.length;
+        const rotatedFaculty = [...pool.slice(facOffset), ...pool.slice(0, facOffset)];
+
         const invigilator =
-          faculty.find(
+          rotatedFaculty.find(
             (f) =>
-              f.id !== course.facultyId &&
               !exams.some(
                 (e) => e.invigilatorId === f.id && e.date === d.date && e.time === time
               )
-          ) ?? faculty[0];
+          ) ?? pool[0];
 
         exams.push({
           id: `exam-${course.id}-${exams.length + 1}`,

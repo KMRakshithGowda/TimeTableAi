@@ -791,6 +791,9 @@ export default function TimetableApp() {
                             {course?.code}
                           </span>
                           <span className="text-slate-900 font-medium">{course?.name}</span>
+                          <span className="ml-2 text-xs text-slate-400">
+                            · {faculty.find((f) => f.id === course?.facultyId)?.name}
+                          </span>
                         </td>
                         <td className="py-3 px-4 font-mono text-xs text-slate-700">
                           {room?.name}

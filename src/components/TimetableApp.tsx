@@ -952,7 +952,7 @@ export default function TimetableApp() {
                   />
                 </div>
                 {showUniDropdown && uniResults.length > 0 && (
-                  <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-lg max-h-44 overflow-y-auto z-10">
+                  <div className="mt-1.5 bg-white border border-slate-200 rounded-lg shadow-sm max-h-36 overflow-y-auto">
                     {uniResults.map((u) => (
                       <button
                         key={u.name}
